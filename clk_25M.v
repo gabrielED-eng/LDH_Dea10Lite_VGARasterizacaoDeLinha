@@ -8,14 +8,9 @@ module clk_25M(
 
 	always @(posedge clk_50M) begin
 		if (reset) begin
-			count <= 1'd0;
 			clk_out <= 0;
 		end else begin
-			count <= count + 1;
-			
-			if(count == 1'd1)begin
-				clk_out <= ~clk_out;
-			end
+			clk_out <= ~clk_out;
 		end
 	end
 
