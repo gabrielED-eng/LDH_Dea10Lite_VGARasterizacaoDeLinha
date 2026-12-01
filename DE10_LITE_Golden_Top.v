@@ -127,13 +127,43 @@ module DE10_LITE_Golden_Top(
 //  REG/WIRE declarations
 //=======================================================
 
-
-
-
+wire out_pixel;
+wire pixel_clk;
+wire x_rd;
+wire y_rd;
 //=======================================================
 //  Structural coding
 //=======================================================
 
+clk_25M(
+	.clk_50M	(MAX10_CLK1_50),
+	.reset	(~KEY[0]),
+	.clk_out	(pixel_clk)
+);
 
+frame_buffer b1(
+	.wr_clk		(MAX10_CLK1_50),
+	.rd_clk		(MAX10_CLK1_50),
+	.wr_enable	(1),
+	.wr_data		(1),
+	.x_in			(0),
+	.y_in			(0),
+	.x_out		(x_rd),
+	.y_out		(y_rd),
+	.rd_data		(out_pixel)
+);
+
+vga_controller c1(
+	.pixel_clk	(pixel_clk),
+	.rst			(~KEY[0]),
+	.pixel_data	(out_pixel),
+	.x				(x_rd),
+	.y				(y_rd),
+	.r				(VGA_R),
+	.g				(VGA_G),
+	.b				(VGA_B),
+	.h_sync		(VGA_HS),
+	.v_sync		(VGA_VS)
+);
 
 endmodule
