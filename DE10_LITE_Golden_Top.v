@@ -115,7 +115,7 @@ module DE10_LITE_Golden_Top(
 	inout 		          		ARDUINO_RESET_N,
 `endif
 
-	//////////// GPIO, GPIO connect to GPIO Default: 3.3-V LVTTL //////////
+	//////////// :GPIO, GPIO connect to GPIO Default: 3.3-V LVTTL //////////
 `ifdef ENABLE_GPIO
 	inout 		    [35:0]		GPIO
 `endif
@@ -129,41 +129,97 @@ module DE10_LITE_Golden_Top(
 
 wire out_pixel;
 wire pixel_clk;
-wire x_rd;
-wire y_rd;
+wire [9:0]x_rd;
+wire [9:0]y_rd;
+
+wire in_done;
+wire [9:0]x0;
+wire [9:0]y0;
+wire [9:0]x1;
+wire [9:0]y1;
+wire [3:0] input_state;
+
+wire p_wr;
+wire color_wr;
+wire [9:0]x_wr;
+wire [9:0]y_wr;
 //=======================================================
 //  Structural coding
 //=======================================================
 
-clk_25M(
+clk_25M cl1(
 	.clk_50M	(MAX10_CLK1_50),
 	.reset	(~KEY[0]),
 	.clk_out	(pixel_clk)
 );
 
+fsm_input i1(
+	.clk			(MAX10_CLK1_50),
+	.rst			(~KEY[0]),
+	.data			(SW[9:0]),
+	.enter		(~KEY[1]),
+	.x0			(x0[9:0]),
+	.y0			(y0[9:0]),
+	.x1			(x1[9:0]),
+	.y1			(y1[9:0]),
+	.done			(in_done),
+	.out_state 	(input_state)
+);
+
+line_raster r1(
+	 .clk				(MAX10_CLK1_50),
+    .rst				(~KEY[0]),
+    .enable			(in_done),
+    .x0				(x0[9:0]),
+    .y0				(y0[9:0]),
+    .x1				(x1[9:0]),
+    .y1				(y1[9:0]),
+    .wr_enable		(p_wr),
+    .color			(color_wr),
+    .x				(x_wr[9:0]),
+    .y				(y_wr[9:0])
+);
+
 frame_buffer b1(
 	.wr_clk		(MAX10_CLK1_50),
 	.rd_clk		(MAX10_CLK1_50),
-	.wr_enable	(1),
-	.wr_data		(1),
-	.x_in			(0),
-	.y_in			(0),
-	.x_out		(x_rd),
-	.y_out		(y_rd),
-	.rd_data		(out_pixel)
+	.rst 			(~KEY[0]),
+	.wr_enable	(p_wr),
+	.wr_data		(color_wr),
+	.x_in			(x_wr[9:0]),
+	.y_in			(y_wr[9:0]),
+	.x_out		(x_rd[9:0]),
+	.y_out		(y_rd[9:0]),
+	.rd_data		(out_pixel),
+	.clearing 	(LEDR[0])
 );
 
 vga_controller c1(
 	.pixel_clk	(pixel_clk),
 	.rst			(~KEY[0]),
 	.pixel_data	(out_pixel),
-	.x				(x_rd),
-	.y				(y_rd),
+	.x				(x_rd[9:0]),
+	.y				(y_rd[9:0]),
 	.r				(VGA_R),
 	.g				(VGA_G),
 	.b				(VGA_B),
 	.h_sync		(VGA_HS),
 	.v_sync		(VGA_VS)
 );
+
+dd_b2h b2h(
+	.value(SW[9:0]),
+	.HEX0 (HEX0),
+	.HEX1 (HEX1),
+	.HEX2 (HEX2),
+	.HEX3 (HEX3)
+);
+
+bin7seg(
+	.bin(input_state),
+	.hex(HEX5)
+);
+
+assign LEDR[1] = ~KEY[1];
 
 endmodule
