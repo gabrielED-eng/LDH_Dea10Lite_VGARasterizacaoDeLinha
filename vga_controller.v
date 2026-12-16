@@ -9,7 +9,7 @@ module vga_controller
     parameter H_SYNC = 96,
     parameter H_BP   = 48,
 
-    // temporização horizontal
+    // temporização vertical
     parameter V_FP   = 10,
     parameter V_SYNC = 2,
     parameter V_BP   = 33,

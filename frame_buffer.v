@@ -3,8 +3,7 @@ module frame_buffer
 	parameter COLOR_DEPTH = 1,
 	parameter BUFFER_WIDTH = 640,
 	parameter BUFFER_HEIGHT = 480,
-	
-	//parametros calculados em tempo de compilação
+
 	parameter DEPTH    = BUFFER_WIDTH * BUFFER_HEIGHT,
 	parameter ADDR_LEN = $clog2(BUFFER_WIDTH * BUFFER_HEIGHT),
 	parameter X_LEN = $clog2(BUFFER_WIDTH),
@@ -34,8 +33,7 @@ module frame_buffer
 	//calculo de endereço
 	assign wr_addr = x_in + (y_in * BUFFER_WIDTH);
 	assign rd_addr = x_out + (y_out * BUFFER_WIDTH);
-	
-	//varredura de limpeza
+
 	always @(posedge wr_clk) begin
 		if (rst) begin
 			clearing <= 1'b1;
@@ -48,7 +46,7 @@ module frame_buffer
 		end
 	end
 	
-	//canal de escrita (a limpeza tem prioridade)
+	//canal de escrita
 	always @(posedge wr_clk) begin 
 		if (clearing)
 			buffer[clr_addr] <= {COLOR_DEPTH{1'b0}};
